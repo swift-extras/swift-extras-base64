@@ -346,11 +346,19 @@ extension Base64 {
             let a1 = inBuffer[inIndex + 1]
             var a2: UInt8?
             var a3: UInt8?
-            if inIndex + 2 < inBuffer.count, inBuffer[inIndex + 2] != Self.encodePaddingCharacter {
-                a2 = inBuffer[inIndex + 2]
-            }
-            if inIndex + 3 < inBuffer.count, inBuffer[inIndex + 3] != Self.encodePaddingCharacter {
-                a3 = inBuffer[inIndex + 3]
+            if inIndex + 2 < inBuffer.count {
+                if inBuffer[inIndex + 2] == Self.encodePaddingCharacter {
+                    guard inIndex + 3 < inBuffer.count,
+                        inBuffer[inIndex + 3] == Self.encodePaddingCharacter
+                    else {
+                        throw DecodingError.unexpectedPaddingCharacter
+                    }
+                } else {
+                    a2 = inBuffer[inIndex + 2]
+                    if inIndex + 3 < inBuffer.count, inBuffer[inIndex + 3] != Self.encodePaddingCharacter {
+                        a3 = inBuffer[inIndex + 3]
+                    }
+                }
             }
 
             var x: UInt32 = d0[Int(a0)] | d1[Int(a1)] | d2[Int(a2 ?? 65)] | d3[Int(a3 ?? 65)]
