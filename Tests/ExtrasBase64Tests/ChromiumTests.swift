@@ -373,4 +373,20 @@ struct ChromiumTests {
             _ = try Base64.decode(bytes: input, options: .omitPaddingCharacter)
         }
     }
+
+    @Test
+    func decodeMalformedFinalQuantumPadding() {
+        #expect(throws: Base64.DecodingError.unexpectedPaddingCharacter) {
+            _ = try Base64.decode(string: "AA=B")
+        }
+        #expect(throws: Base64.DecodingError.unexpectedPaddingCharacter) {
+            _ = try Base64.decode(string: "AA=B", options: [.base64UrlAlphabet, .omitPaddingCharacter])
+        }
+        #expect(throws: Base64.DecodingError.unexpectedPaddingCharacter) {
+            _ = try Base64.decode(string: "AAAAAA=B")
+        }
+        #expect(throws: Base64.DecodingError.unexpectedPaddingCharacter) {
+            _ = try Base64.decode(string: "AA=", options: .omitPaddingCharacter)
+        }
+    }
 }
